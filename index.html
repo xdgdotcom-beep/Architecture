@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture Toolkit</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.plugins.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/SheetJS/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body data-theme="light">
+
+<!-- ============ LOADING SCREEN ============ -->
+<div id="loading-screen">
+  <div class="loader-inner">
+    <div class="loader-mark">
+      <svg viewBox="0 0 72 72" fill="none">
+        <rect x="2" y="2" width="68" height="68" rx="14" stroke="#C75D3D" stroke-width="2" opacity="0.25"/>
+        <path class="draw-line" d="M16 52 L16 30 L36 16 L56 30 L56 52 Z M16 52 L56 52 M28 52 L28 38 L44 38 L44 52" stroke="#F7F5F0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+    </div>
+    <div class="loader-title">Architecture Toolkit</div>
+    <div class="loader-sub">Initializing workspace</div>
+    <div class="loader-progress"><div class="loader-progress-bar" id="loaderBar"></div></div>
+    <div class="loader-credit">Advanced Tool Suite — Engineered by <b>XD Enterprises</b></div>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-mark">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V11L12 5L20 11V19H4Z" stroke="#F7F5F0" stroke-width="2" stroke-linejoin="round"/><path d="M9 19V13H15V19" stroke="#F7F5F0" stroke-width="2"/></svg>
+      </div>
+      <div class="sidebar-brand-text">
+        <div class="sidebar-brand-name" id="brandNameSidebar">Greyscale Designs</div>
+        <div class="sidebar-brand-tag">Toolkit Suite</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+      <div class="nav-group-label">Overview</div>
+      <button class="nav-item active" data-section="dashboard" data-tooltip="Dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-item" data-section="progress" data-tooltip="Project Progress">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17L9 11L13 15L21 7"/><path d="M21 7H15M21 7V13"/></svg>
+        <span class="nav-label">Project Progress</span>
+      </button>
+
+      <div class="nav-group-label">Calculators</div>
+      <button class="nav-item" data-section="area" data-tooltip="Area Calculator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9H20M9 4V20"/></svg>
+        <span class="nav-label">Area Calculator</span>
+      </button>
+      <button class="nav-item" data-section="material" data-tooltip="Material Estimator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>
+        <span class="nav-label">Material Estimator</span>
+      </button>
+      <button class="nav-item" data-section="cost" data-tooltip="Cost Estimator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5a2.5 2.5 0 0 1 2.5-1.5h1a2 2 0 1 1 0 4h-2a2 2 0 1 0 0 4h1a2.5 2.5 0 0 0 2.5-1.5"/></svg>
+        <span class="nav-label">Cost Estimator</span>
+      </button>
+      <button class="nav-item" data-section="paint" data-tooltip="Paint Calculator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 11H5a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v3h8v-3h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2Z"/><path d="M9 11V7a3 3 0 0 1 6 0"/></svg>
+        <span class="nav-label">Paint Calculator</span>
+      </button>
+      <button class="nav-item" data-section="tile" data-tooltip="Tile Calculator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+        <span class="nav-label">Tile Calculator</span>
+      </button>
+      <button class="nav-item" data-section="stair" data-tooltip="Stair Calculator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V17H7V13H11V9H15V5H19V21Z"/></svg>
+        <span class="nav-label">Stair Calculator</span>
+      </button>
+      <button class="nav-item" data-section="roofing" data-tooltip="Roofing Calculator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12L12 4L21 12"/><path d="M5 11V20H19V11"/></svg>
+        <span class="nav-label">Roofing Calculator</span>
+      </button>
+      <button class="nav-item" data-section="unit" data-tooltip="Unit Converter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7V5M12 7V5M17 7V5"/></svg>
+        <span class="nav-label">Unit Converter</span>
+      </button>
+
+      <div class="nav-group-label">Documents</div>
+      <button class="nav-item" data-section="boq" data-tooltip="BOQ Generator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg>
+        <span class="nav-label">BOQ Generator</span>
+      </button>
+      <button class="nav-item" data-section="quote" data-tooltip="Quote Generator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span class="nav-label">Quote Generator</span>
+      </button>
+      <button class="nav-item" data-section="invoice" data-tooltip="Invoice Generator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h3"/></svg>
+        <span class="nav-label">Invoice Generator</span>
+      </button>
+      <button class="nav-item" data-section="reports" data-tooltip="Site Visit Reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="nav-label">Site Visit Reports</span>
+      </button>
+
+      <div class="nav-group-label">Management</div>
+      <button class="nav-item" data-section="clients" data-tooltip="Client Management">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="nav-label">Client Management</span>
+      </button>
+      <button class="nav-item" data-section="attendance" data-tooltip="Employee Attendance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M9 16l2 2 4-4"/></svg>
+        <span class="nav-label">Employee Attendance</span>
+      </button>
+      <button class="nav-item" data-section="expenses" data-tooltip="Expense Tracker">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M6 6V4h12v2"/></svg>
+        <span class="nav-label">Expense Tracker</span>
+      </button>
+
+      <div class="nav-group-label">System</div>
+      <button class="nav-item" data-section="settings" data-tooltip="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <span class="nav-label">Settings</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">Built by <b>XD Enterprises</b></div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <div>
+          <div class="topbar-title" id="topbarTitle">Dashboard</div>
+          <div class="topbar-sheet" id="topbarSheet">SHEET 00 — OVERVIEW</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" id="themeToggle" title="Toggle dark / light mode">
+          <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+        </button>
+        <button class="icon-btn" id="saveIndicator" title="Auto-save status">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content" id="contentArea">
+      <!-- Sections are injected/controlled here. Each tool .js file appends its section -->
+      <div id="sectionsRoot"></div>
+    </main>
+
+    <div class="app-footer-credit">Architecture Toolkit — Advanced Tool Suite developed by <b>XD Enterprises</b></div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/store.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/area.js"></script>
+<script src="js/material.js"></script>
+<script src="js/cost.js"></script>
+<script src="js/paint.js"></script>
+<script src="js/tile.js"></script>
+<script src="js/stair.js"></script>
+<script src="js/roofing.js"></script>
+<script src="js/unit.js"></script>
+<script src="js/boq.js"></script>
+<script src="js/quote.js"></script>
+<script src="js/invoice.js"></script>
+<script src="js/reports.js"></script>
+<script src="js/clients.js"></script>
+<script src="js/attendance.js"></script>
+<script src="js/expenses.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/settings.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
