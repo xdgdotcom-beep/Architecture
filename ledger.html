@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interior Work Ledger — Musthafa Omassery</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2333;
+    --border: #2a3045;
+    --accent: #e8c547;
+    --accent2: #4fc3f7;
+    --credit: #4ade80;
+    --debit: #f87171;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 14px; }
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 13px;
+    color: #000;
+    letter-spacing: -1px;
+  }
+  .topbar-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .topbar-sub { font-size: 12px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+  .topbar-right { display: flex; gap: 10px; align-items: center; }
+  .badge-live {
+    background: #162630;
+    border: 1px solid var(--credit);
+    color: var(--credit);
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .badge-live::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--credit);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* ── LAYOUT ── */
+  .app { display: flex; min-height: calc(100vh - 61px); }
+  .sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    flex-shrink: 0;
+  }
+  .sidebar-section { padding: 6px 18px; font-size: 10px; font-family: var(--mono); color: var(--muted); letter-spacing: 1.5px; margin-top: 14px; margin-bottom: 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 18px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    transition: all .15s;
+    border-left: 2px solid transparent;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--surface2); color: var(--accent); border-left-color: var(--accent); font-weight: 500; }
+  .nav-icon { width: 16px; text-align: center; font-size: 14px; }
+
+  .main { flex: 1; padding: 28px; overflow-x: auto; }
+
+  /* ── VIEWS ── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── KPI STRIP ── */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .kpi-label { font-size: 10px; font-family: var(--mono); color: var(--muted); letter-spacing: 1px; margin-bottom: 8px; }
+  .kpi-value { font-size: 22px; font-family: var(--mono); font-weight: 600; color: var(--text); }
+  .kpi-value.green { color: var(--credit); }
+  .kpi-value.red { color: var(--debit); }
+  .kpi-value.gold { color: var(--accent); }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* ── SECTION TITLE ── */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .section-title { font-size: 16px; font-weight: 600; color: var(--text); }
+  .section-title span { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 8px; }
+
+  /* ── CONTROLS ── */
+  .controls-bar {
+    display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; align-items: center;
+  }
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--muted); }
+  .search-input { width: 220px; }
+  select { cursor: pointer; }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: 7px;
+    border: none;
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all .15s;
+  }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #f0d054; }
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: #3b1a1a; color: var(--debit); border: 1px solid #5a2020; }
+  .btn-danger:hover { background: #4f2020; }
+  .btn-success { background: #163025; color: var(--credit); border: 1px solid #1e4535; }
+  .btn-success:hover { background: #1e4535; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead { background: var(--surface2); }
+  th {
+    padding: 11px 14px;
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  th:hover { color: var(--text); }
+  th.sorted { color: var(--accent); }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(42,48,69,.5);
+    font-family: var(--mono);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(30,35,51,.7); }
+
+  .code-chip {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--mono);
+  }
+  .chip-CR { background: #162630; color: var(--credit); }
+  .chip-CM { background: #1a1f3a; color: var(--accent2); }
+  .chip-CW { background: #2a1a2e; color: #c084fc; }
+  .chip-FZ { background: #1f1a2e; color: #a78bfa; }
+  .chip-SB { background: #2a1a2e; color: #f0abfc; }
+  .chip-PE { background: #2a1f1a; color: #fb923c; }
+  .chip-OE { background: #1a2a1a; color: #86efac; }
+  .chip-CT { background: #2a1f1a; color: #fbbf24; }
+  .chip-UP { background: #1a2a2a; color: #67e8f9; }
+  .chip-AL { background: #1a1a2a; color: #818cf8; }
+  .chip-other { background: var(--surface2); color: var(--muted); }
+
+  .amount-credit { color: var(--credit); font-weight: 500; }
+  .amount-debit  { color: var(--debit);  font-weight: 500; }
+  .amount-balance { color: var(--text); font-weight: 500; }
+
+  .action-btns { display: flex; gap: 6px; }
+  .btn-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    transition: all .15s;
+  }
+  .btn-icon:hover { color: var(--accent); border-color: var(--accent); }
+  .btn-icon.del:hover { color: var(--debit); border-color: var(--debit); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.75);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    width: 520px;
+    max-width: 95vw;
+    transform: translateY(20px);
+    transition: transform .2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-title { font-size: 16px; font-weight: 600; margin-bottom: 22px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 11px; font-family: var(--mono); color: var(--muted); letter-spacing: .5px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+  }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+
+  /* ── SUMMARY CARDS ── */
+  .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .card-title { font-size: 11px; font-family: var(--mono); color: var(--muted); letter-spacing: 1px; margin-bottom: 14px; }
+  .card-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(42,48,69,.4); font-size: 13px; }
+  .card-row:last-child { border-bottom: none; }
+  .card-row-label { color: var(--muted); }
+  .card-row-val { font-family: var(--mono); font-weight: 500; }
+  .card-total { display: flex; justify-content: space-between; padding: 10px 0 0; margin-top: 6px; font-weight: 600; font-size: 14px; }
+
+  /* ── PROGRESS BAR ── */
+  .prog-wrap { margin: 8px 0 4px; }
+  .prog-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 3px; transition: width .4s; }
+  .prog-label { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); font-family: var(--mono); margin-top: 4px; }
+
+  /* ── CATEGORY BREAKDOWN ── */
+  .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .cat-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .cat-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cat-name { font-size: 13px; font-weight: 500; }
+  .cat-total { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--accent); }
+  .cat-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 10px; }
+  .cat-bar-fill { height: 100%; border-radius: 2px; }
+  .cat-meta { font-size: 11px; color: var(--muted); font-family: var(--mono); display: flex; justify-content: space-between; }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before { content: ''; position: absolute; left: 6px; top: 0; bottom: 0; width: 1px; background: var(--border); }
+  .tl-item { position: relative; margin-bottom: 14px; }
+  .tl-dot {
+    position: absolute; left: -21px; top: 3px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--bg);
+  }
+  .tl-dot.credit { border-color: var(--credit); background: var(--credit); }
+  .tl-dot.debit  { border-color: var(--border); background: var(--surface2); }
+  .tl-head { display: flex; gap: 10px; align-items: center; margin-bottom: 2px; }
+  .tl-date { font-size: 11px; font-family: var(--mono); color: var(--muted); }
+  .tl-desc { font-size: 13px; color: var(--text); }
+  .tl-amount { font-family: var(--mono); font-size: 13px; font-weight: 600; margin-left: auto; }
+
+  /* ── EMPTY STATE ── */
+  .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty-icon { font-size: 36px; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 13px;
+    z-index: 300;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all .3s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: var(--credit); }
+  .toast.error   { border-color: var(--debit); }
+
+  /* ── PRINT ── */
+  @media print {
+    .sidebar, .topbar, .controls-bar, .action-btns, .modal-overlay { display: none !important; }
+    .main { padding: 0; }
+    body { background: white; color: black; }
+    table { border: 1px solid #ccc; }
+    td, th { border: 1px solid #ccc; color: black; }
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .tag-filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tag-btn {
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .tag-btn:hover { color: var(--text); border-color: var(--muted); }
+  .tag-btn.active { color: #000; border-color: transparent; font-weight: 600; }
+  .tag-btn[data-code="ALL"].active { background: var(--accent); color: #000; }
+  .tag-btn[data-code="CR"].active  { background: var(--credit); }
+  .tag-btn[data-code="CM"].active  { background: var(--accent2); color: #000; }
+  .tag-btn[data-code="CW"].active  { background: #c084fc; }
+  .tag-btn[data-code="FZ"].active  { background: #a78bfa; }
+  .tag-btn[data-code="SB"].active  { background: #f0abfc; color: #000; }
+  .tag-btn[data-code="PE"].active  { background: #fb923c; color: #000; }
+  .tag-btn[data-code="CT"].active  { background: #fbbf24; color: #000; }
+  .tag-btn[data-code="UP"].active  { background: #67e8f9; color: #000; }
+  .tag-btn[data-code="AL"].active  { background: #818cf8; }
+  .tag-btn[data-code="OE"].active  { background: #86efac; color: #000; }
+
+  .net-pos { font-size: 12px; font-family: var(--mono); padding: 6px 12px; border-radius: 7px; }
+
+  .tab-strip { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+  .tab-btn { padding: 10px 18px; font-size: 13px; font-family: var(--mono); color: var(--muted); border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .15s; }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-btn:hover { color: var(--text); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .overdue-row td { background: rgba(248,113,113,.06); }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-mark">IW</div>
+    <div>
+      <div class="topbar-title">Interior Work Ledger</div>
+      <div class="topbar-sub">Mr. Musthafa Omassery · XD Devs</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="badge-live">Live Balance Tracker</div>
+    <button class="btn btn-ghost" onclick="exportCSV()">⬇ Export CSV</button>
+    <button class="btn btn-primary" onclick="openAddModal()">+ Add Entry</button>
+  </div>
+</div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">NAVIGATION</div>
+    <div class="nav-item active" onclick="showView('dashboard')"><span class="nav-icon">◈</span> Dashboard</div>
+    <div class="nav-item" onclick="showView('ledger')"><span class="nav-icon">≡</span> Ledger</div>
+    <div class="nav-item" onclick="showView('costs')"><span class="nav-icon">◉</span> Cost Summary</div>
+    <div class="nav-item" onclick="showView('workers')"><span class="nav-icon">◎</span> Workers & Pay</div>
+    <div class="nav-item" onclick="showView('timeline')"><span class="nav-icon">◷</span> Timeline</div>
+    <div class="sidebar-section">TOOLS</div>
+    <div class="nav-item" onclick="window.print()"><span class="nav-icon">⎙</span> Print Report</div>
+    <div class="nav-item" onclick="exportCSV()"><span class="nav-icon">↗</span> Export CSV</div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="view-dashboard" class="view active">
+      <div class="kpi-strip" id="kpi-strip"></div>
+
+      <div class="tab-strip">
+        <button class="tab-btn active" onclick="switchTab(this,'tab-overview')">Overview</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-categories')">By Category</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-cashflow')">Cash Received</button>
+      </div>
+
+      <div id="tab-overview" class="tab-panel active">
+        <div class="card-grid" id="dash-cards"></div>
+      </div>
+      <div id="tab-categories" class="tab-panel">
+        <div class="cat-grid" id="cat-grid"></div>
+      </div>
+      <div id="tab-cashflow" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>DATE</th><th>DESCRIPTION</th><th>AMOUNT</th><th>RUNNING TOTAL</th>
+            </tr></thead>
+            <tbody id="cashflow-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LEDGER ── -->
+    <div id="view-ledger" class="view">
+      <div class="section-header">
+        <div class="section-title">Full Ledger <span id="entry-count"></span></div>
+      </div>
+      <div class="controls-bar">
+        <input class="search-input" type="text" placeholder="Search description…" id="search-input" oninput="renderLedger()">
+        <select id="sort-field" onchange="renderLedger()">
+          <option value="no">Sort: Entry No.</option>
+          <option value="date">Sort: Date</option>
+          <option value="credit">Sort: Credit ↓</option>
+          <option value="debit">Sort: Debit ↓</option>
+        </select>
+        <select id="date-from-filter" onchange="renderLedger()"><option value="">From month</option></select>
+        <select id="date-to-filter" onchange="renderLedger()"><option value="">To month</option></select>
+      </div>
+      <div class="tag-filter-row" id="tag-filters"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th onclick="toggleSort('no')" class="sorted" id="th-no">NO ↑</th>
+            <th onclick="toggleSort('date')" id="th-date">DATE</th>
+            <th>CODE</th>
+            <th>DESCRIPTION</th>
+            <th onclick="toggleSort('credit')" id="th-credit">CREDIT ↑↓</th>
+            <th onclick="toggleSort('debit')" id="th-debit">DEBIT ↑↓</th>
+            <th>BALANCE</th>
+            <th>ACTIONS</th>
+          </tr></thead>
+          <tbody id="ledger-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── COST SUMMARY ── -->
+    <div id="view-costs" class="view">
+      <div class="section-header">
+        <div class="section-title">Cost Summary</div>
+      </div>
+      <div id="cost-content"></div>
+    </div>
+
+    <!-- ── WORKERS ── -->
+    <div id="view-workers" class="view">
+      <div class="section-header">
+        <div class="section-title">Workers & Payments</div>
+      </div>
+      <div id="workers-content"></div>
+    </div>
+
+    <!-- ── TIMELINE ── -->
+    <div id="view-timeline" class="view">
+      <div class="section-header">
+        <div class="section-title">Transaction Timeline</div>
+        <select id="tl-filter" onchange="renderTimeline()" style="width:160px">
+          <option value="ALL">All types</option>
+          <option value="CR">Cash Received only</option>
+          <option value="CW">Carpentry Work only</option>
+          <option value="CM">Materials only</option>
+          <option value="FZ">Fayis only</option>
+          <option value="PE">Personal Exp. only</option>
+        </select>
+      </div>
+      <div class="timeline" id="timeline-body"></div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Add Entry</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>DATE (DD.MM.YY)</label>
+        <input type="text" id="f-date" placeholder="22.06.26">
+      </div>
+      <div class="form-group">
+        <label>CODE</label>
+        <select id="f-code">
+          <option value="CR">CR – Cash Received</option>
+          <option value="CM">CM – Carpentry Materials</option>
+          <option value="CW">CW – Carpentry Work</option>
+          <option value="FZ">FZ – Fayis</option>
+          <option value="SB">SB – Shihab</option>
+          <option value="PE">PE – Personal Expenses</option>
+          <option value="OE">OE – Other Expenses</option>
+          <option value="CT">CT – Curtain Work</option>
+          <option value="UP">UP – Upholstery Work</option>
+          <option value="AL">AL – Aluminium Work</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>DESCRIPTION</label>
+        <input type="text" id="f-desc" placeholder="Enter description…">
+      </div>
+      <div class="form-group">
+        <label>CREDIT (₹)</label>
+        <input type="number" id="f-credit" placeholder="0" min="0">
+      </div>
+      <div class="form-group">
+        <label>DEBIT (₹)</label>
+        <input type="number" id="f-debit" placeholder="0" min="0">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEntry()">Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─────────────────────────────
+   DATA
+───────────────────────────── */
+const CODE_LABELS = {
+  CR:'Cash Received', CM:'Carpentry Materials', CW:'Carpentry Works',
+  FZ:'Fayis', SB:'Shihab', PE:'Personal Expenses',
+  OE:'Other Expenses', CT:'Curtain Work', UP:'Upholstery Works', AL:'Aluminium Works'
+};
+
+let ENTRIES = [
+  {no:1,  date:'05.04.25', code:'CR', desc:'Cash Received',           credit:300000, debit:0},
+  {no:2,  date:'05.04.25', code:'CM', desc:'Plywood etc',             credit:0, debit:235000},
+  {no:3,  date:'05.04.25', code:'CM', desc:'Screws etc',              credit:0, debit:3400},
+  {no:4,  date:'05.04.25', code:'CM', desc:'Plywood transport',       credit:0, debit:800},
+  {no:5,  date:'07.04.25', code:'CW', desc:'Ali Carpenter',           credit:0, debit:10000},
+  {no:6,  date:'14.04.25', code:'CR', desc:'Cash Received',           credit:200000, debit:0},
+  {no:7,  date:'23.04.25', code:'CW', desc:'Ali Carpenter',           credit:0, debit:30000},
+  {no:8,  date:'23.04.25', code:'PE', desc:'Food',                    credit:0, debit:360},
+  {no:9,  date:'28.04.25', code:'CM', desc:'Kitchen accessories advance',credit:0,debit:2000},
+  {no:10, date:'28.04.25', code:'PE', desc:'Diesel',                  credit:0, debit:1000},
+  {no:11, date:'03.05.25', code:'OE', desc:'Ansad Kitchen 3D',        credit:0, debit:1500},
+  {no:12, date:'03.05.25', code:'SB', desc:'Shihab',                  credit:0, debit:5000},
+  {no:13, date:'03.05.25', code:'FZ', desc:'Fayis',                   credit:0, debit:5000},
+  {no:14, date:'04.05.25', code:'PE', desc:'Food',                    credit:0, debit:160},
+  {no:15, date:'05.05.25', code:'CM', desc:'Inner Mica',              credit:0, debit:4800},
+  {no:16, date:'05.05.25', code:'PE', desc:'Diesel',                  credit:0, debit:500},
+  {no:17, date:'05.05.25', code:'CM', desc:'Kitchen Accessories',     credit:0, debit:111500},
+  {no:18, date:'07.05.25', code:'FZ', desc:'Fayis',                   credit:0, debit:1000},
+  {no:19, date:'10.05.25', code:'CM', desc:'Carpentry materials',     credit:0, debit:2800},
+  {no:20, date:'10.05.25', code:'CM', desc:'Screw etc',               credit:0, debit:490},
+  {no:21, date:'10.05.25', code:'CR', desc:'Cash Received',           credit:80000, debit:0},
+  {no:22, date:'10.05.25', code:'PE', desc:'Diesel',                  credit:0, debit:500},
+  {no:23, date:'10.05.25', code:'FZ', desc:'Fayis',                   credit:0, debit:2000},
+  {no:24, date:'11.05.25', code:'CW', desc:'Ali Carpenter',           credit:0, debit:10000},
+  {no:25, date:'12.05.25', code:'CR', desc:'Cash Received',           credit:20000, debit:0},
+  {no:26, date:'12.05.25', code:'CM', desc:'Multiwood transport',     credit:0, debit:500},
+  {no:27, date:'12.05.25', code:'CM', desc:'Multiwood etc',           credit:0, debit:90000},
+  {no:28, date:'12.05.25', code:'FZ', desc:'Fayis',                   credit:0, debit:5000},
+  {no:29, date:'12.05.25', code:'PE', desc:'Diesel',                  credit:0, debit:250},
+  {no:30, date:'15.05.25', code:'PE', desc:'Diesel',                  credit:0, debit:500},
+  {no:31, date:'15.05.25', code:'PE', desc:'Diesel',                  credit:0, debit:500},
+  {no:32, date:'20.05.25', code:'FZ', desc:'Fayis',                   credit:0, debit:2000},
+  {no:33, date:'21.05.25', code:'PE', desc:'Diesel',                  credit:0, debit:500},
+  {no:34, date:'21.05.25', code:'FZ', desc:'Fayis',                   credit:0, debit:2250},
+  {no:35, date:'22.05.25', code:'CM', desc:'Screws etc',              credit:0, debit:190},
+  {no:36, date:'22.05.25', code:'CM', desc:'Blade',                   credit:0, debit:290},
+  {no:37, date:'22.05.25', code:'PE', desc:'Food',                    credit:0, debit:350},
+  {no:38, date:'23.05.25', code:'CR', desc:'Cash Received',           credit:50000, debit:0},
+  {no:39, date:'23.05.25', code:'CM', desc:'Planet plywoods',         credit:0, debit:50000},
+  {no:40, date:'25.05.25', code:'FZ', desc:'Fayis',                   credit:0, debit:5000},
+  {no:41, date:'27.05.25', code:'FZ', desc:'Fayis diesel',            credit:0, debit:500},
+  {no:42, date:'05.06.25', code:'FZ', desc:'Fayis',                   credit:0, debit:2649},
+  {no:43, date:'05.06.25', code:'CR', desc:'Cash Received',           credit:150000, debit:0},
+  {no:44, date:'05.06.25', code:'CM', desc:'Carpentry materials',     credit:0, debit:13000},
+  {no:45, date:'06.06.25', code:'CM', desc:'Veneer Advance',          credit:0, debit:50000},
+  {no:46, date:'06.06.25', code:'CW', desc:'Ali Carpenter',           credit:0, debit:25000},
+  {no:47, date:'09.06.25', code:'CM', desc:'Hardware',                credit:0, debit:17700},
+  {no:48, date:'09.06.25', code:'CM', desc:'Veneer transport',        credit:0, debit:250},
+  {no:49, date:'10.06.25', code:'CR', desc:'Cash Received',           credit:100000, debit:0},
+  {no:50, date:'10.06.25', code:'PE', desc:'Scaffold transport',      credit:0, debit:150},
+  {no:51, date:'16.06.25', code:'FZ', desc:'Fayis diesel',            credit:0, debit:500},
+  {no:52, date:'20.06.25', code:'PE', desc:'Food',                    credit:0, debit:160},
+  {no:53, date:'21.06.25', code:'CM', desc:'Veneer',                  credit:0, debit:30000},
+  {no:54, date:'24.06.25', code:'CM', desc:'Drawer Wheel',            credit:0, debit:740},
+  {no:55, date:'27.06.25', code:'FZ', desc:'Fayis diesel',            credit:0, debit:500},
+  {no:56, date:'30.06.25', code:'FZ', desc:'Fayis diesel',            credit:0, debit:500},
+  {no:57, date:'02.07.25', code:'FZ', desc:'Fayis',                   credit:0, debit:2066},
+  {no:58, date:'02.07.25', code:'SB', desc:'Shihab',                  credit:0, debit:2066},
+  {no:59, date:'02.07.25', code:'CM', desc:'Screw etc',               credit:0, debit:785},
+  {no:60, date:'04.07.25', code:'FZ', desc:'Fayis',                   credit:0, debit:2000},
+  {no:61, date:'04.07.25', code:'CW', desc:'Ali Carpenter',           credit:0, debit:40000},
+  {no:62, date:'04.07.25', code:'PE', desc:'Diesel',                  credit:0, debit:500},
+  {no:63, date:'05.07.25', code:'FZ', desc:'Fayis',                   credit:0, debit:2649},
+  {no:64, date:'05.07.25', code:'CM', desc:'Slider etc',              credit:0, debit:3500},
+  {no:65, date:'07.07.25', code:'CR', desc:'Cash Received',           credit:200000, debit:0},
+  {no:66, date:'07.07.25', code:'PE', desc:'Diesel',                  credit:0, debit:500},
+  {no:67, date:'08.07.25', code:'FZ', desc:'Fayis',                   credit:0, debit:500},
+  {no:68, date:'10.07.25', code:'CM', desc:'Planet plywoods',         credit:0, debit:80000},
+  {no:69, date:'10.07.25', code:'PE', desc:'Diesel',                  credit:0, debit:1000},
+  {no:70, date:'12.07.25', code:'FZ', desc:'Fayis',                   credit:0, debit:1000},
+  {no:71, date:'16.07.25', code:'FZ', desc:'Diesel',                  credit:0, debit:500},
+  {no:72, date:'16.07.25', code:'FZ', desc:'Fayis',                   credit:0, debit:1800},
+  {no:73, date:'18.07.25', code:'CM', desc:'Hinges etc',              credit:0, debit:4800},
+  {no:74, date:'19.07.25', code:'CM', desc:'Screw etc',               credit:0, debit:350},
+  {no:75, date:'19.07.25', code:'PE', desc:'Diesel',                  credit:0, debit:500},
+  {no:76, date:'21.07.25', code:'CM', desc:'Side table leg etc',      credit:0, debit:2700},
+  {no:77, date:'22.07.25', code:'FZ', desc:'Diesel',                  credit:0, debit:500},
+  {no:78, date:'24.07.25', code:'FZ', desc:'Fayis',                   credit:0, debit:2000},
+  {no:79, date:'26.07.25', code:'FZ', desc:'Fayis diesel',            credit:0, debit:500},
+  {no:80, date:'29.07.25', code:'PE', desc:'Food',                    credit:0, debit:260},
+  {no:81, date:'29.07.25', code:'FZ', desc:'Fayis diesel',            credit:0, debit:500},
+  {no:82, date:'30.07.25', code:'CR', desc:'Cash Received',           credit:100000, debit:0},
+  {no:83, date:'30.07.25', code:'FZ', desc:'Fayis',                   credit:0, debit:2000},
+  {no:84, date:'31.07.25', code:'CM', desc:'Carpentry materials',     credit:0, debit:100000},
+  {no:85, date:'02.08.25', code:'PE', desc:'Emi',                     credit:0, debit:4132},
+  {no:86, date:'04.08.25', code:'CT', desc:'Curtain Advance',         credit:0, debit:30000},
+  {no:87, date:'04.08.25', code:'FZ', desc:'Fayis',                   credit:0, debit:2650},
+  {no:88, date:'07.08.25', code:'CR', desc:'Cash Received',           credit:150000, debit:0},
+  {no:89, date:'08.08.25', code:'CM', desc:'Hinges etc',              credit:0, debit:9500},
+  {no:90, date:'08.08.25', code:'CW', desc:'Ali Carpenter',           credit:0, debit:20000},
+  {no:91, date:'09.08.25', code:'CM', desc:'Carpentry materials',     credit:0, debit:2000},
+  {no:92, date:'09.08.25', code:'FZ', desc:'Fayis',                   credit:0, debit:1000},
+  {no:93, date:'11.08.25', code:'CM', desc:'Kitchen profile handle',  credit:0, debit:11000},
+  {no:94, date:'12.08.25', code:'AL', desc:'Aluminium work advance',  credit:0, debit:40000},
+  {no:95, date:'12.08.25', code:'FZ', desc:'Fayis diesel',            credit:0, debit:500},
+  {no:96, date:'14.08.25', code:'FZ', desc:'Fayis diesel',            credit:0, debit:500},
+  {no:97, date:'18.08.25', code:'CM', desc:'Nail free silicon',       credit:0, debit:1500},
+  {no:98, date:'18.08.25', code:'CM', desc:'Planet plywoods',         credit:0, debit:50000},
+  {no:99, date:'18.08.25', code:'CM', desc:'Nail free silicon',       credit:0, debit:300},
+  {no:100,date:'18.08.25', code:'CM', desc:'Edge band',               credit:0, debit:720},
+  {no:101,date:'18.08.25', code:'CW', desc:'Ali Carpenter',           credit:0, debit:50000},
+  {no:102,date:'19.08.25', code:'CR', desc:'Cash Received',           credit:80000, debit:0},
+  {no:103,date:'19.08.25', code:'UP', desc:'Upholestry work advance', credit:0, debit:5000},
+  {no:104,date:'20.08.25', code:'CR', desc:'Cash Received',           credit:20000, debit:0},
+  {no:105,date:'24.08.25', code:'CM', desc:'Kitchen door from factory',credit:0, debit:21000},
+  {no:106,date:'25.08.25', code:'CM', desc:'Glass auto',              credit:0, debit:150},
+  {no:107,date:'26.08.25', code:'FZ', desc:'Fayis diesel',            credit:0, debit:500},
+  {no:108,date:'26.08.25', code:'FZ', desc:'Fayis',                   credit:0, debit:360},
+  {no:109,date:'27.08.25', code:'CM', desc:'Heatex etc',              credit:0, debit:2200},
+  {no:110,date:'27.08.25', code:'FZ', desc:'Fayis diesel',            credit:0, debit:500},
+  {no:111,date:'30.08.25', code:'PE', desc:'Food',                    credit:0, debit:890},
+  {no:112,date:'30.08.25', code:'PE', desc:'Diesel',                  credit:0, debit:500},
+  {no:113,date:'02.09.25', code:'PE', desc:'Emi',                     credit:0, debit:4132},
+  {no:114,date:'03.09.25', code:'CM', desc:'CNC name board',          credit:0, debit:700},
+  {no:115,date:'05.09.25', code:'FZ', desc:'Fayis',                   credit:0, debit:2649},
+  {no:116,date:'06.09.25', code:'CM', desc:'Hardware',                credit:0, debit:3700},
+  {no:117,date:'06.09.25', code:'CM', desc:'Screw etc',               credit:0, debit:410},
+  {no:118,date:'06.09.25', code:'UP', desc:'Upolestry work',          credit:0, debit:10000},
+  {no:119,date:'08.09.25', code:'CM', desc:'Acrylic sheet',           credit:0, debit:2700},
+  {no:120,date:'08.09.25', code:'CM', desc:'Handles etc',             credit:0, debit:1180},
+  {no:121,date:'08.09.25', code:'PE', desc:'Food',                    credit:0, debit:310},
+  {no:122,date:'08.09.25', code:'PE', desc:'Diesel',                  credit:0, debit:500},
+  {no:123,date:'09.09.25', code:'CM', desc:'Fluted panels etc',       credit:0, debit:10600},
+  {no:124,date:'09.09.25', code:'UP', desc:'Upholestry work',         credit:0, debit:10000},
+  {no:125,date:'10.09.25', code:'AL', desc:'Aluminium work',          credit:0, debit:20000},
+  {no:126,date:'12.09.25', code:'FZ', desc:'Fayis diesel',            credit:0, debit:500},
+  {no:127,date:'13.09.25', code:'FZ', desc:'Fayis diesel',            credit:0, debit:500},
+  {no:128,date:'14.09.25', code:'FZ', desc:'Fayis diesel',            credit:0, debit:500},
+  {no:129,date:'17.09.25', code:'PE', desc:'Name plate',              credit:0, debit:900},
+  {no:130,date:'20.09.25', code:'CW', desc:'Ali Carpenter',           credit:0, debit:50000},
+  {no:131,date:'21.09.25', code:'CR', desc:'Cash Received',           credit:75000, debit:0},
+  {no:132,date:'22.09.25', code:'FZ', desc:'Fayis',                   credit:0, debit:4000},
+  {no:133,date:'22.09.25', code:'CT', desc:'Curtain Advance',         credit:0, debit:38000},
+  {no:134,date:'22.09.25', code:'UP', desc:'Upholestry work',         credit:0, debit:5000},
+  {no:135,date:'27.09.25', code:'CW', desc:'Ali Carpenter',           credit:0, debit:19000},
+];
+
+let editingId = null;
+let activeCode = 'ALL';
+let sortField = 'no';
+let sortDir = 1;
+
+/* ─────────────────────────────
+   HELPERS
+───────────────────────────── */
+const fmt = n => '₹' + Number(n).toLocaleString('en-IN');
+const parseDate = s => {
+  const [d,m,y] = s.split('.');
+  return new Date(`20${y}-${m}-${d}`);
+};
+
+function recomputeBalances() {
+  let bal = 0;
+  ENTRIES.forEach(e => { bal += (e.credit||0) - (e.debit||0); e.balance = bal; });
+}
+recomputeBalances();
+
+function getFiltered() {
+  const q = (document.getElementById('search-input')?.value||'').toLowerCase();
+  const df = document.getElementById('date-from-filter')?.value||'';
+  const dt = document.getElementById('date-to-filter')?.value||'';
+  return ENTRIES.filter(e => {
+    if(activeCode !== 'ALL' && e.code !== activeCode) return false;
+    if(q && !e.desc.toLowerCase().includes(q) && !e.code.toLowerCase().includes(q)) return false;
+    const ym = parseDate(e.date).toISOString().slice(0,7);
+    if(df && ym < df) return false;
+    if(dt && ym > dt) return false;
+    return true;
+  });
+}
+
+function getSortedFiltered() {
+  const f = getFiltered();
+  return f.sort((a,b) => {
+    let av,bv;
+    if(sortField==='no')     { av=a.no; bv=b.no; }
+    else if(sortField==='date')  { av=parseDate(a.date); bv=parseDate(b.date); }
+    else if(sortField==='credit'){ av=a.credit; bv=b.credit; }
+    else if(sortField==='debit') { av=a.debit; bv=b.debit; }
+    else { av=a.no; bv=b.no; }
+    return (av>bv?1:-1)*sortDir;
+  });
+}
+
+function chipHtml(code) {
+  return `<span class="code-chip chip-${CODE_LABELS[code]?code:'other'}">${code}</span>`;
+}
+
+/* ─────────────────────────────
+   VIEWS
+───────────────────────────── */
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if(id==='dashboard') renderDashboard();
+  if(id==='ledger')    renderLedger();
+  if(id==='costs')     renderCosts();
+  if(id==='workers')   renderWorkers();
+  if(id==='timeline')  renderTimeline();
+}
+
+/* ─────────────────────────────
+   DASHBOARD
+───────────────────────────── */
+function renderDashboard() {
+  const totalCredit = ENTRIES.reduce((s,e)=>s+e.credit,0);
+  const totalDebit  = ENTRIES.reduce((s,e)=>s+e.debit,0);
+  const balance     = totalCredit - totalDebit;
+  const totalCost   = 1628435; // from cost details sheet
+  const balToGet    = 103435;
+
+  document.getElementById('kpi-strip').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">TOTAL RECEIVED</div>
+      <div class="kpi-value green">${fmt(totalCredit)}</div>
+      <div class="kpi-sub">${ENTRIES.filter(e=>e.code==='CR').length} installments</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">TOTAL SPENT</div>
+      <div class="kpi-value red">${fmt(totalDebit)}</div>
+      <div class="kpi-sub">${ENTRIES.filter(e=>e.debit>0).length} transactions</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">CASH IN HAND</div>
+      <div class="kpi-value gold">${fmt(balance)}</div>
+      <div class="kpi-sub">Running balance</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">TOTAL PROJECT COST</div>
+      <div class="kpi-value">${fmt(totalCost)}</div>
+      <div class="kpi-sub">Across all categories</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">BALANCE TO GET</div>
+      <div class="kpi-value red">${fmt(balToGet)}</div>
+      <div class="kpi-sub">Still pending from client</div>
+    </div>
+  `;
+
+  // Category totals
+  const catTotals = {};
+  ENTRIES.forEach(e => { if(e.debit>0) catTotals[e.code]=(catTotals[e.code]||0)+e.debit; });
+  const maxCat = Math.max(...Object.values(catTotals));
+
+  const catColors = {CM:'#4fc3f7',CW:'#c084fc',FZ:'#a78bfa',PE:'#fb923c',CT:'#fbbf24',UP:'#67e8f9',AL:'#818cf8',SB:'#f0abfc',OE:'#86efac'};
+
+  document.getElementById('cat-grid').innerHTML = Object.entries(catTotals)
+    .sort((a,b)=>b[1]-a[1])
+    .map(([code,total])=>{
+      const pct = (total/maxCat*100).toFixed(1);
+      const cnt = ENTRIES.filter(e=>e.code===code&&e.debit>0).length;
+      return `<div class="cat-item">
+        <div class="cat-head">
+          <div class="cat-name">${chipHtml(code)} <span style="margin-left:6px;font-size:12px;color:var(--muted)">${CODE_LABELS[code]||code}</span></div>
+          <div class="cat-total">${fmt(total)}</div>
+        </div>
+        <div class="cat-bar"><div class="cat-bar-fill" style="width:${pct}%;background:${catColors[code]||'#64748b'}"></div></div>
+        <div class="cat-meta"><span>${cnt} entries</span><span>${pct}% of max</span></div>
+      </div>`;
+    }).join('');
+
+  // Cash flow table
+  const cashEntries = ENTRIES.filter(e=>e.code==='CR');
+  let runTotal = 0;
+  document.getElementById('cashflow-body').innerHTML = cashEntries.map(e=>{
+    runTotal += e.credit;
+    return `<tr>
+      <td>${e.date}</td>
+      <td>${e.desc}</td>
+      <td class="amount-credit">${fmt(e.credit)}</td>
+      <td class="amount-balance">${fmt(runTotal)}</td>
+    </tr>`;
+  }).join('');
+
+  // Overview cards
+  const cwTotal = ENTRIES.filter(e=>e.code==='CW').reduce((s,e)=>s+e.debit,0);
+  const cmTotal = ENTRIES.filter(e=>e.code==='CM').reduce((s,e)=>s+e.debit,0);
+  document.getElementById('dash-cards').innerHTML = `
+    <div class="card">
+      <div class="card-title">PROJECT FINANCES</div>
+      <div class="card-row"><span class="card-row-label">Total Received</span><span class="card-row-val" style="color:var(--credit)">${fmt(totalCredit)}</span></div>
+      <div class="card-row"><span class="card-row-label">Total Spent</span><span class="card-row-val" style="color:var(--debit)">${fmt(totalDebit)}</span></div>
+      <div class="card-row"><span class="card-row-label">Cash in Hand</span><span class="card-row-val" style="color:var(--accent)">${fmt(balance)}</span></div>
+      <div class="card-row"><span class="card-row-label">Balance to Get</span><span class="card-row-val" style="color:var(--debit)">${fmt(balToGet)}</span></div>
+      <div class="card-row"><span class="card-row-label">Total Project Cost</span><span class="card-row-val">${fmt(totalCost)}</span></div>
+      <div class="prog-wrap" style="margin-top:12px">
+        <div style="font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:5px">PAYMENT PROGRESS</div>
+        <div class="prog-track"><div class="prog-fill" style="width:${(totalDebit/totalCost*100).toFixed(1)}%;background:var(--accent)"></div></div>
+        <div class="prog-label"><span>${(totalDebit/totalCost*100).toFixed(1)}% paid</span><span>${fmt(totalCost)}</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">CARPENTRY WORK</div>
+      <div class="card-row"><span class="card-row-label">Ali Carpenter (CW)</span><span class="card-row-val" style="color:#c084fc">${fmt(cwTotal)}</span></div>
+      <div class="card-row"><span class="card-row-label">Target Cost</span><span class="card-row-val">${fmt(535680)}</span></div>
+      <div class="card-row"><span class="card-row-label">Balance</span><span class="card-row-val" style="color:var(--debit)">${fmt(535680-cwTotal)}</span></div>
+      <div class="card-row"><span class="card-row-label">No. of Payments</span><span class="card-row-val">${ENTRIES.filter(e=>e.code==='CW').length}</span></div>
+      <div class="prog-wrap" style="margin-top:12px">
+        <div style="font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:5px">CW PAID VS TARGET</div>
+        <div class="prog-track"><div class="prog-fill" style="width:${Math.min(cwTotal/535680*100,100).toFixed(1)}%;background:#c084fc"></div></div>
+        <div class="prog-label"><span>${(cwTotal/535680*100).toFixed(1)}%</span><span>${fmt(535680)}</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">MATERIALS & WORKERS</div>
+      <div class="card-row"><span class="card-row-label">Carpentry Materials (CM)</span><span class="card-row-val" style="color:var(--accent2)">${fmt(cmTotal)}</span></div>
+      <div class="card-row"><span class="card-row-label">Fayis (FZ)</span><span class="card-row-val" style="color:#a78bfa">${fmt(ENTRIES.filter(e=>e.code==='FZ').reduce((s,e)=>s+e.debit,0))}</span></div>
+      <div class="card-row"><span class="card-row-label">Curtain (CT)</span><span class="card-row-val" style="color:#fbbf24">${fmt(68000)}</span></div>
+      <div class="card-row"><span class="card-row-label">Upholstery (UP)</span><span class="card-row-val" style="color:#67e8f9">${fmt(30000)}</span></div>
+      <div class="card-row"><span class="card-row-label">Aluminium (AL)</span><span class="card-row-val" style="color:#818cf8">${fmt(60000)}</span></div>
+      <div class="card-row"><span class="card-row-label">Personal Exp (PE)</span><span class="card-row-val" style="color:#fb923c">${fmt(ENTRIES.filter(e=>e.code==='PE').reduce((s,e)=>s+e.debit,0))}</span></div>
+    </div>
+  `;
+}
+
+/* ─────────────────────────────
+   LEDGER TABLE
+───────────────────────────── */
+function buildTagFilters() {
+  const codes = ['ALL',...Object.keys(CODE_LABELS)];
+  document.getElementById('tag-filters').innerHTML = codes.map(c=>`
+    <button class="tag-btn ${c===activeCode?'active':''}" data-code="${c}" onclick="setCodeFilter('${c}')">
+      ${c === 'ALL' ? 'All' : c + ' · ' + (CODE_LABELS[c]||c)}
+    </button>`).join('');
+
+  // Build month selectors
+  const months = [...new Set(ENTRIES.map(e=>parseDate(e.date).toISOString().slice(0,7)))].sort();
+  const monthOpts = months.map(m=>`<option value="${m}">${m}</option>`).join('');
+  document.getElementById('date-from-filter').innerHTML = '<option value="">From</option>'+monthOpts;
+  document.getElementById('date-to-filter').innerHTML   = '<option value="">To</option>'+monthOpts;
+}
+
+function setCodeFilter(code) {
+  activeCode = code;
+  document.querySelectorAll('.tag-btn').forEach(b=>b.classList.toggle('active', b.dataset.code===code));
+  renderLedger();
+}
+
+function toggleSort(field) {
+  if(sortField===field) sortDir *= -1;
+  else { sortField=field; sortDir=-1; }
+  renderLedger();
+}
+
+function renderLedger() {
+  buildTagFilters();
+  const rows = getSortedFiltered();
+  document.getElementById('entry-count').textContent = `(${rows.length} of ${ENTRIES.length})`;
+
+  document.getElementById('ledger-body').innerHTML = rows.length ? rows.map(e=>`
+    <tr>
+      <td style="color:var(--muted)">${e.no}</td>
+      <td>${e.date}</td>
+      <td>${chipHtml(e.code)}</td>
+      <td>${e.desc}</td>
+      <td class="amount-credit">${e.credit ? fmt(e.credit) : '—'}</td>
+      <td class="amount-debit">${e.debit ? fmt(e.debit) : '—'}</td>
+      <td class="amount-balance">${fmt(e.balance)}</td>
+      <td>
+        <div class="action-btns">
+          <button class="btn-icon" onclick="openEditModal(${e.no})" title="Edit">✏</button>
+          <button class="btn-icon del" onclick="deleteEntry(${e.no})" title="Delete">✕</button>
+        </div>
+      </td>
+    </tr>`).join('') : `<tr><td colspan="8"><div class="empty"><div class="empty-icon">⊘</div><p>No entries match.</p></div></td></tr>`;
+}
+
+/* ─────────────────────────────
+   COST SUMMARY
+───────────────────────────── */
+function renderCosts() {
+  const costData = [
+    {code:'CW',label:'Carpentry Works',total:535680,paid:ENTRIES.filter(e=>e.code==='CW').reduce((s,e)=>s+e.debit,0)},
+    {code:'CT',label:'Curtain Work',total:68000,paid:68000},
+    {code:'UP',label:'Upholstery Works',total:30000,paid:30000},
+    {code:'AL',label:'Aluminium Works',total:60000,paid:60000},
+    {code:'CM',label:'Carpentry Materials',total:933255,paid:ENTRIES.filter(e=>e.code==='CM').reduce((s,e)=>s+e.debit,0)},
+    {code:'OE',label:'Other Expenses',total:1500,paid:1500},
+  ];
+  const grandTotal = costData.reduce((s,c)=>s+c.total,0);
+  const grandPaid  = costData.reduce((s,c)=>s+c.paid,0);
+  const grandBal   = grandTotal - grandPaid;
+
+  document.getElementById('cost-content').innerHTML = `
+    <div class="table-wrap" style="margin-bottom:24px">
+      <table>
+        <thead><tr>
+          <th>CODE</th><th>WORK DETAILS</th><th>TOTAL AMOUNT</th><th>PAID</th><th>BALANCE</th><th>PROGRESS</th>
+        </tr></thead>
+        <tbody>
+          ${costData.map(c=>{
+            const bal = c.total - c.paid;
+            const pct = (c.paid/c.total*100).toFixed(0);
+            return `<tr ${bal>0?'class="overdue-row"':''}>
+              <td>${chipHtml(c.code)}</td>
+              <td>${c.label}</td>
+              <td class="amount-balance">${fmt(c.total)}</td>
+              <td class="amount-credit">${fmt(c.paid)}</td>
+              <td class="${bal>0?'amount-debit':'amount-credit'}">${fmt(bal)}</td>
+              <td style="width:160px">
+                <div class="prog-track" style="margin-top:2px"><div class="prog-fill" style="width:${pct}%;background:${bal===0?'var(--credit)':'var(--accent)'}"></div></div>
+                <div style="font-size:10px;color:var(--muted);font-family:var(--mono);margin-top:3px">${pct}%</div>
+              </td>
+            </tr>`;
+          }).join('')}
+          <tr style="background:var(--surface2);font-weight:600">
+            <td colspan="2" style="font-family:var(--mono)">GRAND TOTAL</td>
+            <td class="amount-balance">${fmt(grandTotal)}</td>
+            <td class="amount-credit">${fmt(grandPaid)}</td>
+            <td class="amount-debit">${fmt(grandBal)}</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">SUMMARY STATS</div>
+        <div class="card-row"><span class="card-row-label">Total Cost</span><span class="card-row-val">${fmt(grandTotal)}</span></div>
+        <div class="card-row"><span class="card-row-label">Total Paid</span><span class="card-row-val" style="color:var(--credit)">${fmt(grandPaid)}</span></div>
+        <div class="card-row"><span class="card-row-label">Balance to Pay</span><span class="card-row-val" style="color:var(--debit)">${fmt(grandBal)}</span></div>
+        <div class="card-row"><span class="card-row-label">Cash in Hand</span><span class="card-row-val" style="color:var(--accent)">${fmt(105052)}</span></div>
+        <div class="card-row"><span class="card-row-label">Balance to Get from Client</span><span class="card-row-val" style="color:var(--debit)">${fmt(103435)}</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">CARPENTRY WORK BREAKDOWN</div>
+        <div class="card-row"><span class="card-row-label">Plywood, Mica etc</span><span class="card-row-val">${fmt(464640)}</span></div>
+        <div class="card-row"><span class="card-row-label">Sheets</span><span class="card-row-val" style="color:var(--muted)">264 sheets @ ₹55</span></div>
+        <div class="card-row"><span class="card-row-label">Veneer</span><span class="card-row-val">${fmt(71040)}</span></div>
+        <div class="card-row"><span class="card-row-label">Sheets</span><span class="card-row-val" style="color:var(--muted)">37 sheets @ ₹60</span></div>
+        <div class="card-total"><span>Total CW Cost</span><span style="color:var(--accent)">${fmt(535680)}</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">BALANCE RECONCILIATION</div>
+        <div class="card-row"><span class="card-row-label">Total Received</span><span class="card-row-val" style="color:var(--credit)">${fmt(1525000)}</span></div>
+        <div class="card-row"><span class="card-row-label">Total Spent</span><span class="card-row-val" style="color:var(--debit)">${fmt(1419948)}</span></div>
+        <div class="card-row"><span class="card-row-label">Cash in Hand</span><span class="card-row-val" style="color:var(--accent)">${fmt(105052)}</span></div>
+        <div class="card-row"><span class="card-row-label">Total Cost</span><span class="card-row-val">${fmt(grandTotal)}</span></div>
+        <div class="card-row"><span class="card-row-label">Still Needed</span><span class="card-row-val" style="color:var(--debit)">${fmt(103435)}</span></div>
+      </div>
+    </div>
+  `;
+}
+
+/* ─────────────────────────────
+   WORKERS
+───────────────────────────── */
+function renderWorkers() {
+  const workerMap = {
+    'Ali Carpenter (CW)': { entries: ENTRIES.filter(e=>e.code==='CW'), total: 535680 },
+    'Fayis (FZ)':         { entries: ENTRIES.filter(e=>e.code==='FZ'), total: null },
+    'Shihab (SB)':        { entries: ENTRIES.filter(e=>e.code==='SB'), total: null },
+    'Curtain (CT)':       { entries: ENTRIES.filter(e=>e.code==='CT'), total: 68000 },
+    'Upholstery (UP)':    { entries: ENTRIES.filter(e=>e.code==='UP'), total: 30000 },
+    'Aluminium (AL)':     { entries: ENTRIES.filter(e=>e.code==='AL'), total: 60000 },
+  };
+
+  document.getElementById('workers-content').innerHTML = Object.entries(workerMap).map(([name,data])=>{
+    const paid = data.entries.reduce((s,e)=>s+e.debit,0);
+    const bal  = data.total ? data.total - paid : null;
+    const code = name.match(/\((\w+)\)/)[1];
+    return `
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;gap:10px;align-items:center">${chipHtml(code)} <span style="color:var(--text);font-size:14px;font-family:var(--sans);font-weight:500">${name}</span></div>
+        <div style="font-family:var(--mono);font-size:15px;color:var(--accent)">${fmt(paid)}</div>
+      </div>
+      ${data.total?`
+      <div class="prog-wrap">
+        <div class="prog-track"><div class="prog-fill" style="width:${Math.min(paid/data.total*100,100).toFixed(1)}%;background:var(--accent)"></div></div>
+        <div class="prog-label"><span>${(paid/data.total*100).toFixed(1)}% paid of ${fmt(data.total)}</span><span style="color:${bal>0?'var(--debit)':'var(--credit)'}">Balance: ${fmt(bal)}</span></div>
+      </div>`:''}
+      <div class="table-wrap" style="margin-top:12px">
+        <table>
+          <thead><tr><th>NO</th><th>DATE</th><th>DESCRIPTION</th><th>AMOUNT</th></tr></thead>
+          <tbody>
+            ${data.entries.map(e=>`<tr>
+              <td style="color:var(--muted)">${e.no}</td>
+              <td>${e.date}</td>
+              <td>${e.desc}</td>
+              <td class="amount-debit">${fmt(e.debit)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ─────────────────────────────
+   TIMELINE
+───────────────────────────── */
+function renderTimeline() {
+  const filter = document.getElementById('tl-filter')?.value || 'ALL';
+  const entries = [...ENTRIES].reverse().filter(e=>filter==='ALL'||e.code===filter);
+  document.getElementById('timeline-body').innerHTML = entries.map(e=>`
+    <div class="tl-item">
+      <div class="tl-dot ${e.code==='CR'?'credit':'debit'}"></div>
+      <div class="tl-head">
+        <span class="tl-date">${e.date}</span>
+        ${chipHtml(e.code)}
+        <span class="tl-desc">${e.desc}</span>
+        <span class="tl-amount ${e.credit?'amount-credit':'amount-debit'}">${e.credit?'+'+fmt(e.credit):'-'+fmt(e.debit)}</span>
+      </div>
+    </div>`).join('');
+}
+
+/* ─────────────────────────────
+   MODAL
+───────────────────────────── */
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modal-title').textContent = 'Add New Entry';
+  document.getElementById('f-date').value = '';
+  document.getElementById('f-code').value = 'CM';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-credit').value = '';
+  document.getElementById('f-debit').value = '';
+  document.getElementById('modal').classList.add('open');
+}
+
+function openEditModal(no) {
+  const e = ENTRIES.find(x=>x.no===no);
+  if(!e) return;
+  editingId = no;
+  document.getElementById('modal-title').textContent = 'Edit Entry #' + no;
+  document.getElementById('f-date').value   = e.date;
+  document.getElementById('f-code').value   = e.code;
+  document.getElementById('f-desc').value   = e.desc;
+  document.getElementById('f-credit').value = e.credit || '';
+  document.getElementById('f-debit').value  = e.debit  || '';
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+function saveEntry() {
+  const date   = document.getElementById('f-date').value.trim();
+  const code   = document.getElementById('f-code').value;
+  const desc   = document.getElementById('f-desc').value.trim();
+  const credit = parseFloat(document.getElementById('f-credit').value)||0;
+  const debit  = parseFloat(document.getElementById('f-debit').value)||0;
+  if(!date||!desc) { showToast('Fill in date and description.','error'); return; }
+  if(credit>0 && debit>0) { showToast('Entry should be credit OR debit, not both.','error'); return; }
+
+  if(editingId) {
+    const idx = ENTRIES.findIndex(e=>e.no===editingId);
+    ENTRIES[idx] = {...ENTRIES[idx], date, code, desc, credit, debit};
+    showToast('Entry #'+editingId+' updated.','success');
+  } else {
+    const maxNo = Math.max(...ENTRIES.map(e=>e.no));
+    ENTRIES.push({no:maxNo+1, date, code, desc, credit, debit, balance:0});
+    showToast('Entry added.','success');
+  }
+  recomputeBalances();
+  closeModal();
+  renderDashboard();
+}
+
+function deleteEntry(no) {
+  if(!confirm('Delete entry #'+no+'?')) return;
+  ENTRIES = ENTRIES.filter(e=>e.no!==no);
+  recomputeBalances();
+  renderLedger();
+  showToast('Entry #'+no+' deleted.','success');
+}
+
+/* ─────────────────────────────
+   TABS
+───────────────────────────── */
+function switchTab(btn, panelId) {
+  btn.closest('.tab-strip').querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  btn.closest('.view').querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+}
+
+/* ─────────────────────────────
+   EXPORT
+───────────────────────────── */
+function exportCSV() {
+  const header = 'No,Date,Code,Description,Credit,Debit,Balance\n';
+  const rows = ENTRIES.map(e=>`${e.no},"${e.date}","${e.code}","${e.desc}",${e.credit||0},${e.debit||0},${e.balance}`).join('\n');
+  const blob = new Blob([header+rows],{type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Musthafa_Omassery_Interior_Ledger.csv';
+  a.click();
+  showToast('CSV exported.','success');
+}
+
+/* ─────────────────────────────
+   TOAST
+───────────────────────────── */
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = (type==='success'?'✓ ':'✕ ') + msg;
+  t.className = 'toast show ' + type;
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+/* ─────────────────────────────
+   INIT
+───────────────────────────── */
+document.getElementById('modal').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+renderDashboard();
+buildTagFilters();
+</script>
+</body>
+</html>
